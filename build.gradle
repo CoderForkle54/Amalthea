@@ -1,0 +1,60 @@
+plugins {
+    id 'groovy-gradle-plugin'
+    id 'java-gradle-plugin'
+    id 'maven-publish'
+}
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(17)
+    }
+}
+
+gradlePlugin {
+    plugins {
+        amaltheaBase {
+            id = 'net.sword_sparks.amalthea'
+            implementationClass = 'net.sword_sparks.amalthea.AmaltheaBasePlugin'
+            displayName = 'Amalthea (base)'
+            description = 'Shared conventions: extension, repositories, metadata expansion, workspace aliases.'
+        }
+        amaltheaForge {
+            id = 'net.sword_sparks.amalthea.forge'
+            implementationClass = 'net.sword_sparks.amalthea.forge.AmaltheaForgePlugin'
+            displayName = 'Amalthea Forge adapter'
+            description = 'Forge loader adapter. Recommended backend: ForgeGradle 7. Side path: MDG LegacyForge.'
+        }
+        amaltheaNeoForge {
+            id = 'net.sword_sparks.amalthea.neoforge'
+            implementationClass = 'net.sword_sparks.amalthea.neoforge.AmaltheaNeoForgePlugin'
+            displayName = 'Amalthea NeoForge adapter'
+            description = 'NeoForge loader adapter. Recommended backend: ModDevGradle. Side path: NeoGradle.'
+        }
+        amaltheaFabric {
+            id = 'net.sword_sparks.amalthea.fabric'
+            implementationClass = 'net.sword_sparks.amalthea.fabric.AmaltheaFabricPlugin'
+            displayName = 'Amalthea Fabric adapter'
+            description = 'Fabric loader adapter on Fabric Loom.'
+        }
+    }
+}
+
+publishing {
+    publications {
+        mavenJava(MavenPublication) {
+            groupId = project.group
+            artifactId = 'amalthea'
+            version = project.version
+        }
+    }
+    repositories {
+        maven {
+            name = 'GitHubPackages'
+            url = uri('https://maven.pkg.github.com/CoderForkle54/amalthea')
+            credentials {
+                username = findProperty('gpr.user') ?: System.getenv('GITHUB_ACTOR')
+                password = findProperty('gpr.key') ?: System.getenv('GITHUB_TOKEN')
+            }
+        }
+    }
+}
