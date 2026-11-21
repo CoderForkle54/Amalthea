@@ -4,9 +4,14 @@ plugins {
     id 'maven-publish'
 }
 
+// Parameterized, not hard-coded. Amalthea the plugin stays consumable from
+// older Java builds; consumer MODS pick their own Java version per
+// Minecraft version via their shared java_toolchain property.
+def amaltheaToolchain = (project.findProperty('amalthea.java_toolchain') ?: '17').toInteger()
+
 java {
     toolchain {
-        languageVersion = JavaLanguageVersion.of(17)
+        languageVersion = JavaLanguageVersion.of(amaltheaToolchain)
     }
 }
 
@@ -16,7 +21,7 @@ gradlePlugin {
             id = 'net.sword_sparks.amalthea'
             implementationClass = 'net.sword_sparks.amalthea.AmaltheaBasePlugin'
             displayName = 'Amalthea (base)'
-            description = 'Shared conventions: extension, repositories, metadata expansion, workspace aliases.'
+            description = 'Shared conventions: extension, repositories, metadata expansion, toolchain wiring, workspace aliases.'
         }
         amaltheaForge {
             id = 'net.sword_sparks.amalthea.forge'
