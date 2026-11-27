@@ -14,6 +14,18 @@ java {
     }
 }
 
+dependencies {
+    // Lombok for the metadata model accessors (ModMetadata uses @Getter/@Setter)
+    compileOnly 'org.projectlombok:lombok:1.18.34'
+    annotationProcessor 'org.projectlombok:lombok:1.18.34'
+
+    // Modrinth publishing support — used by ModMetadata.Platform.modrinthDependencies()
+    implementation 'com.modrinth.minotaur:com.modrinth.minotaur.gradle.plugin:2.8.7'
+
+    // JAXB runtime — jakarta.xml.bind annotations need an implementation on JDK 11+
+    implementation 'org.glassfish.jaxb:jaxb-runtime:4.0.5'
+}
+
 gradlePlugin {
     plugins {
         amaltheaBase {
