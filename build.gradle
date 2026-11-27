@@ -1,5 +1,4 @@
 plugins {
-    id 'groovy-gradle-plugin'
     id 'java-gradle-plugin'
     id 'maven-publish'
 }
@@ -7,7 +6,7 @@ plugins {
 // Parameterized, not hard-coded. Amalthea the plugin stays consumable from
 // older Java builds; consumer MODS pick their own Java version per
 // Minecraft version via their shared java_toolchain property.
-def amaltheaToolchain = (project.findProperty('amalthea.java_toolchain') ?: '17').toInteger()
+def amaltheaToolchain = (project.findProperty('amalthea.java_toolchain') ?: '17').toString().toInteger()
 
 java {
     toolchain {
@@ -57,8 +56,8 @@ publishing {
             name = 'GitHubPackages'
             url = uri('https://maven.pkg.github.com/CoderForkle54/amalthea')
             credentials {
-                username = findProperty('gpr.user') ?: System.getenv('GITHUB_ACTOR')
-                password = findProperty('gpr.key') ?: System.getenv('GITHUB_TOKEN')
+                username = providers.gradleProperty('gpr.user').orElse(providers.environmentVariable('GITHUB_ACTOR')).getOrNull()
+                password = providers.gradleProperty('gpr.key').orElse(providers.environmentVariable('GITHUB_TOKEN')).getOrNull()
             }
         }
     }
