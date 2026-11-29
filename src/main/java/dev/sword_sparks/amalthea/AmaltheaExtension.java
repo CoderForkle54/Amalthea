@@ -1,4 +1,4 @@
-package net.sword_sparks.amalthea;
+package dev.sword_sparks.amalthea;
 
 import org.gradle.api.provider.Property;
 

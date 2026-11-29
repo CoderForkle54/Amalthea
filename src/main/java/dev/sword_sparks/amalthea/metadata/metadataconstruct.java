@@ -1,4 +1,4 @@
-package net.sword_sparks.amalthea.metadata;
+package dev.sword_sparks.amalthea.metadata;
 
 import com.modrinth.minotaur.dependencies.ModDependency;
 import jakarta.xml.bind.annotation.XmlAccessType;

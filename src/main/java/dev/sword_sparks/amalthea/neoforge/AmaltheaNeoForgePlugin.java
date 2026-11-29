@@ -1,4 +1,4 @@
-package net.sword_sparks.amalthea.neoforge;
+package dev.sword_sparks.amalthea.neoforge;
 
 import net.sword_sparks.amalthea.AmaltheaBasePlugin;
 import net.sword_sparks.amalthea.AmaltheaExtension;
