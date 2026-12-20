@@ -4,8 +4,8 @@ plugins {
     id 'org.ajoberstar.git-publish' version '5.1.3'
 }
 
-group = 'net.sword_sparks'
-version = project.findProperty('releaseVersion') ?: '1.0.0'
+group = 'dev.sword_sparks'
+version = project.findProperty('releaseVersion') ?: '0.0.3'
 
 // Parameterized, not hard-coded. Amalthea the plugin stays consumable from
 // older Java builds; consumer MODS pick their own Java version per
@@ -38,19 +38,19 @@ dependencies {
 gradlePlugin {
     plugins {
         amaltheaBase {
-            id = 'net.sword_sparks.amalthea'
+            id = 'dev.sword_sparks.amalthea'
             implementationClass = 'net.sword_sparks.amalthea.AmaltheaBasePlugin'
             displayName = 'Amalthea (base)'
             description = 'Shared conventions: extension, repositories, metadata expansion, toolchain wiring, workspace aliases.'
         }
         amaltheaForge {
-            id = 'net.sword_sparks.amalthea.forge'
+            id = 'dev.sword_sparks.amalthea.forge'
             implementationClass = 'net.sword_sparks.amalthea.forge.AmaltheaForgePlugin'
             displayName = 'Amalthea Forge adapter'
             description = 'Forge loader adapter. Recommended backend: ForgeGradle 7. Side path: MDG LegacyForge.'
         }
         amaltheaNeoForge {
-            id = 'net.sword_sparks.amalthea.neoforge'
+            id = 'dev.sword_sparks.amalthea.neoforge'
             implementationClass = 'net.sword_sparks.amalthea.neoforge.AmaltheaNeoForgePlugin'
             displayName = 'Amalthea NeoForge adapter'
             description = 'NeoForge loader adapter. Recommended backend: ModDevGradle. Side path: NeoGradle.'
