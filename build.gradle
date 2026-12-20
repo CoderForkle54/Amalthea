@@ -63,6 +63,7 @@ gradlePlugin {
         }
     }
 }
+
 publishing {
     publications {
         mavenJava(MavenPublication) {
@@ -99,10 +100,7 @@ gitPublish {
         into 'maven/amalthea'
     }
     preserve {
-        include '**/*'
-    }
-    preserve {
-        include '**/*'                                 // don't wipe the existing website
+        include '**/*'                                 // don't wipe the existing site
     }
 }
 
@@ -113,15 +111,5 @@ tasks.named('gitPublishPush') {
 tasks.register('publishEverything') {
     group = 'publishing'
     dependsOn tasks.named('publish')                   // Packages + staging
-    dependsOn tasks.named('gitPublishPush')
-}
-
-tasks.named('gitPublishPush') {
-    dependsOn tasks.named('publishMavenJavaPublicationToStagingRepository')
-}
-
-tasks.register('publishEverything') {
-    group = 'publishing'
-    dependsOn tasks.named('publish')
     dependsOn tasks.named('gitPublishPush')
 }
