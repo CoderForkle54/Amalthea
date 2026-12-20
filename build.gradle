@@ -80,11 +80,15 @@ publishing {
 }
 
 gitPublish {
-    repoUri = 'https://github.com/CoderForkle54/amalthea.git'
-    branch = 'gh-pages'
+    repoUri = 'https://github.com/CoderForkle54/<pages-repo>.git'   // the repo that hosts the site
+    branch = 'gh-pages'                                              // or 'main' if Pages serves from main /docs
     commitMessage = "Publish Amalthea ${project.version}"
     contents {
         from layout.buildDirectory.dir('maven-repo')
+        into 'maven/amalthea'        // lands at <site-root>/maven/amalthea/...
+    }
+    preserve {
+        include '**/*'               // keep everything already on the branch
     }
 }
 
