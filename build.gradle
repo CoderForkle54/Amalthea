@@ -1,6 +1,7 @@
 plugins {
     id 'java-gradle-plugin'
     id 'maven-publish'
+    id 'org.ajoberstar.git-publish' version '5.1.3'
 }
 
 // Parameterized, not hard-coded. Amalthea the plugin stays consumable from
@@ -79,25 +80,28 @@ publishing {
     }
 }
 
+def mavenStaging = layout.buildDirectory.dir('maven-repo')
+
 gitPublish {
-    repoUri = 'https://github.com/CoderForkle54/<pages-repo>.git'   // the repo that hosts the site
-    branch = 'gh-pages'                                              // or 'main' if Pages serves from main /docs
+    repoUri = 'https://github.com/CoderForkle54/Sword_Sparks_Website.git'
+    branch = 'main'                       // see note below — must be the branch Pages serves from
     commitMessage = "Publish Amalthea ${project.version}"
+    workingDir = file('build/gitPublish') // optional; default is build/gitPublish anyway
     contents {
-        from layout.buildDirectory.dir('maven-repo')
-        into 'maven/amalthea'        // lands at <site-root>/maven/amalthea/...
+        from mavenStaging
+        into 'maven/amalthea'             // site root → /maven/amalthea/...
     }
     preserve {
-        include '**/*'               // keep everything already on the branch
+        include '**/*'                   // don't wipe the existing website
     }
 }
 
 tasks.named('gitPublishPush') {
-    dependsOn tasks.named('publishToStaging')   // stage only; don't force the Packages upload
+    dependsOn tasks.named('publishToStaging')   // stage only; not the Packages upload
 }
 
 tasks.register('publishEverything') {
     group = 'publishing'
-    dependsOn tasks.named('publish')   // GitHub Packages + staging
-    dependsOn tasks.named('gitPublishPush')  // push staged repo to gh-pages
+    dependsOn tasks.named('publish')            // Packages + staging
+    dependsOn tasks.named('gitPublishPush')
 }
