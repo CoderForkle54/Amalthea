@@ -5,7 +5,7 @@ plugins {
 }
 
 group = 'dev.sword_sparks'
-version = project.findProperty('releaseVersion') ?: '0.0.3'
+version = project.findProperty('releaseVersion') ?: '1.0.0'
 
 // Parameterized, not hard-coded. Amalthea the plugin stays consumable from
 // older Java builds; consumer MODS pick their own Java version per
@@ -39,25 +39,25 @@ gradlePlugin {
     plugins {
         amaltheaBase {
             id = 'dev.sword_sparks.amalthea'
-            implementationClass = 'net.sword_sparks.amalthea.AmaltheaBasePlugin'
+            implementationClass = 'dev.sword_sparks.amalthea.AmaltheaBasePlugin'
             displayName = 'Amalthea (base)'
             description = 'Shared conventions: extension, repositories, metadata expansion, toolchain wiring, workspace aliases.'
         }
         amaltheaForge {
             id = 'dev.sword_sparks.amalthea.forge'
-            implementationClass = 'net.sword_sparks.amalthea.forge.AmaltheaForgePlugin'
+            implementationClass = 'dev.sword_sparks.amalthea.forge.AmaltheaForgePlugin'
             displayName = 'Amalthea Forge adapter'
             description = 'Forge loader adapter. Recommended backend: ForgeGradle 7. Side path: MDG LegacyForge.'
         }
         amaltheaNeoForge {
             id = 'dev.sword_sparks.amalthea.neoforge'
-            implementationClass = 'net.sword_sparks.amalthea.neoforge.AmaltheaNeoForgePlugin'
+            implementationClass = 'dev.sword_sparks.amalthea.neoforge.AmaltheaNeoForgePlugin'
             displayName = 'Amalthea NeoForge adapter'
             description = 'NeoForge loader adapter. Recommended backend: ModDevGradle. Side path: NeoGradle.'
         }
         amaltheaFabric {
-            id = 'net.sword_sparks.amalthea.fabric'
-            implementationClass = 'net.sword_sparks.amalthea.fabric.AmaltheaFabricPlugin'
+            id = 'dev.sword_sparks.amalthea.fabric'
+            implementationClass = 'dev.sword_sparks.amalthea.fabric.AmaltheaFabricPlugin'
             displayName = 'Amalthea Fabric adapter'
             description = 'Fabric loader adapter on Fabric Loom.'
         }
