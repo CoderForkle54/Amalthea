@@ -63,7 +63,6 @@ gradlePlugin {
         }
     }
 }
-
 publishing {
     publications {
         mavenJava(MavenPublication) {
@@ -92,12 +91,15 @@ publishing {
 def mavenStaging = layout.buildDirectory.dir('maven-repo')
 
 gitPublish {
-    repoUri = 'https://github.com/CoderForkle54/Sword_Sparks_Website.git'
+    repoUri = 'https://github.com/CoderForkle54/Sword_Sparks_Moding.git'
     branch = 'main'                                    // confirm via repo Settings → Pages
     commitMessage = "Publish Amalthea ${project.version}"
     contents {
         from mavenStaging
-        into 'maven/amalthea'                          // site root → /maven/amalthea/...
+        into 'maven/amalthea'
+    }
+    preserve {
+        include '**/*'
     }
     preserve {
         include '**/*'                                 // don't wipe the existing website
@@ -111,5 +113,15 @@ tasks.named('gitPublishPush') {
 tasks.register('publishEverything') {
     group = 'publishing'
     dependsOn tasks.named('publish')                   // Packages + staging
+    dependsOn tasks.named('gitPublishPush')
+}
+
+tasks.named('gitPublishPush') {
+    dependsOn tasks.named('publishMavenJavaPublicationToStagingRepository')
+}
+
+tasks.register('publishEverything') {
+    group = 'publishing'
+    dependsOn tasks.named('publish')
     dependsOn tasks.named('gitPublishPush')
 }

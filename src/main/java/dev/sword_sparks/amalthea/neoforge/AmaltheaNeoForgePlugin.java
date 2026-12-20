@@ -1,7 +1,7 @@
 package dev.sword_sparks.amalthea.neoforge;
 
-import net.sword_sparks.amalthea.AmaltheaBasePlugin;
-import net.sword_sparks.amalthea.AmaltheaExtension;
+import dev.sword_sparks.amalthea.AmaltheaBasePlugin;
+import dev.sword_sparks.amalthea.AmaltheaExtension;
 import org.gradle.api.GradleException;
 import org.gradle.api.Plugin;
 import org.gradle.api.Project;
