@@ -83,25 +83,24 @@ publishing {
 def mavenStaging = layout.buildDirectory.dir('maven-repo')
 
 gitPublish {
-    repoUri = 'https://github.com/CoderForkle54/Sword_Sparks_Website.git'
-    branch = 'main'                       // see note below — must be the branch Pages serves from
+    repoUri = 'https://github.com/CoderForkle54/Sword_Sparks_Moding.git'
+    branch = 'main'                                    // confirm via repo Settings → Pages
     commitMessage = "Publish Amalthea ${project.version}"
-    workingDir = file('build/gitPublish') // optional; default is build/gitPublish anyway
     contents {
         from mavenStaging
-        into 'maven/amalthea'             // site root → /maven/amalthea/...
+        into 'maven/amalthea'
     }
     preserve {
-        include '**/*'                   // don't wipe the existing website
+        include '**/*'
     }
 }
 
 tasks.named('gitPublishPush') {
-    dependsOn tasks.named('publishToStaging')   // stage only; not the Packages upload
+    dependsOn tasks.named('publishMavenJavaPublicationToStagingRepository')
 }
 
 tasks.register('publishEverything') {
     group = 'publishing'
-    dependsOn tasks.named('publish')            // Packages + staging
+    dependsOn tasks.named('publish')
     dependsOn tasks.named('gitPublishPush')
 }
