@@ -25,6 +25,7 @@ repositories {
 
 dependencies {
     // Lombok for the metadata model accessors (ModMetadata uses @Getter/@Setter)
+    compileOnly 'net.fabricmc:fabric-loom:1.7-SNAPSHOT'
     compileOnly 'org.projectlombok:lombok:1.18.34'
     annotationProcessor 'org.projectlombok:lombok:1.18.34'
 
