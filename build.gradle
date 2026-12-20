@@ -54,10 +54,10 @@ gradlePlugin {
         }
     }
 }
-
 publishing {
     publications {
         mavenJava(MavenPublication) {
+            from components.java
             groupId = project.group
             artifactId = 'amalthea'
             version = project.version
@@ -72,5 +72,28 @@ publishing {
                 password = providers.gradleProperty('gpr.key').orElse(providers.environmentVariable('GITHUB_TOKEN')).getOrNull()
             }
         }
+        maven {
+            name = 'Staging'
+            url = layout.buildDirectory.dir('maven-repo')
+        }
     }
+}
+
+gitPublish {
+    repoUri = 'https://github.com/CoderForkle54/amalthea.git'
+    branch = 'gh-pages'
+    commitMessage = "Publish Amalthea ${project.version}"
+    contents {
+        from layout.buildDirectory.dir('maven-repo')
+    }
+}
+
+tasks.named('gitPublishPush') {
+    dependsOn tasks.named('publishToStaging')   // stage only; don't force the Packages upload
+}
+
+tasks.register('publishEverything') {
+    group = 'publishing'
+    dependsOn tasks.named('publish')   // GitHub Packages + staging
+    dependsOn tasks.named('gitPublishPush')  // push staged repo to gh-pages
 }
