@@ -3,8 +3,11 @@ package dev.sword_sparks.amalthea.neoforge;
 import dev.sword_sparks.amalthea.AmaltheaBasePlugin;
 import dev.sword_sparks.amalthea.AmaltheaExtension;
 import org.gradle.api.GradleException;
+import org.gradle.api.NamedDomainObjectContainer;
 import org.gradle.api.Plugin;
 import org.gradle.api.Project;
+
+import java.io.File;
 
 /**
  * NeoForge adapter. BACKEND POLICY:
@@ -15,8 +18,8 @@ public class AmaltheaNeoForgePlugin implements Plugin<Project> {
 
     @Override
     public void apply(Project project) {
-        if (!project.getPluginManager().hasPlugin("net.sword_sparks.amalthea")) {
-            project.getPluginManager().apply("net.sword_sparks.amalthea");
+        if (!project.getPluginManager().hasPlugin("dev.sword_sparks.amalthea")) {
+            project.getPluginManager().apply("dev.sword_sparks.amalthea");
         }
         AmaltheaExtension amalthea = project.getExtensions().getByType(AmaltheaExtension.class);
         amalthea.getLoader().set("neoforge");
@@ -43,7 +46,7 @@ public class AmaltheaNeoForgePlugin implements Plugin<Project> {
             String runDir = amalthea.getRunDirectory().getOrElse("run/neoforge");
 
             if (mdgApplied) {
-                configureMdglRunDirectory(project, runDir);
+                configureMdgRunDirectory(project, runDir);
             }
             // NeoGradle users choosing the side path own their subsystem config —
             // Amalthea contributes only the agnostic layer for them.
@@ -51,15 +54,32 @@ public class AmaltheaNeoForgePlugin implements Plugin<Project> {
     }
 
     /**
-     * Groovy version duck-typed 'neoForge.runs.configureEach { run.workingDirectory = ... }'.
-     * Java needs the real types, so this is isolated in one method — the ONLY
-     * place in Amalthea that imports an MDG class. If the accessor name differs
-     * in your MDG version, this is the single spot to fix.
+     * Reflective equivalent of 'neoForge.runs.configureEach { run.workingDirectory = ... }'.
+     * No compile-time dependency on MDG's DSL types, so Amalthea builds without
+     * pinning a ModDevGradle version and survives its class renames.
      */
-    private static void configureMdglRunDirectory(Project project, String runDir) {
+    private static void configureMdgRunDirectory(Project project, String runDir) {
         Object nf = project.getExtensions().findByName("neoForge");
-        if (nf instanceof net.neoforged.moddevgradle.dsl.NeoForgeExtension mdg) {
-            mdg.getRuns().configureEach(run -> run.getWorkingDirectory().set(project.file(runDir)));
+        if (nf == null) {
+            return;
+        }
+        try {
+            Object runs = nf.getClass().getMethod("getRuns").invoke(nf);
+            if (runs instanceof NamedDomainObjectContainer<?> container) {
+                container.configureEach(run -> {
+                    try {
+                        Object wd = run.getClass().getMethod("getWorkingDirectory").invoke(run);
+                        if (wd != null) {
+                            // Property<File>.set(File)
+                            wd.getClass().getMethod("set", File.class).invoke(wd, project.file(runDir));
+                        }
+                    } catch (ReflectiveOperationException ignored) {
+                        // older/newer MDG run model shape — leave defaults
+                    }
+                });
+            }
+        } catch (ReflectiveOperationException e) {
+            project.getLogger().debug("[amalthea] skipped MDG run-dir configuration: {}", e.getMessage());
         }
     }
 }
