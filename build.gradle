@@ -91,14 +91,16 @@ def mavenStaging = layout.buildDirectory.dir('maven-repo')
 
 gitPublish {
     repoUri = 'https://github.com/CoderForkle54/Sword_Sparks_Moding.git'
-    branch = 'main'                                    // confirm via repo Settings → Pages
+    branch = 'main'
     commitMessage = "Publish Amalthea ${project.version}"
+    username = 'x-access-token'
+    password = System.getenv('PUBLISH_TOKEN')
     contents {
         from mavenStaging
         into 'maven/amalthea'
     }
     preserve {
-        include '**/*'                                 // don't wipe the existing site
+        include '**/*'
     }
 }
 
