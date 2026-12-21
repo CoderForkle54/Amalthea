@@ -1,16 +1,11 @@
-rootProject.name = 'amalthea'
 pluginManagement {
     repositories {
         maven {
             name = 'Fabric'
             url = 'https://maven.fabricmc.net/'
         }
-        //maven {
-            //name = 'Quilt'
-            //url = 'https://maven.quiltmc.org/repository/release/'
-        //}
-        mavenCentral()
         gradlePluginPortal()
+        mavenCentral()
     }
 }
 
@@ -18,4 +13,4 @@ plugins {
     id 'org.gradle.toolchains.foojay-resolver-convention' version '0.8.0'
 }
 
-rootProject.name = 'amalthea'
+rootProject.name = 'Amalthea'
