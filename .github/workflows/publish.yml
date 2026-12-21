@@ -4,8 +4,8 @@ on:
     tags: [ 'v*' ]
 
 permissions:
-  contents: write      # git-publish push to gh-pages
-  packages: write      # Maven Packages upload
+  contents: read       # checkout; the Pages push uses PUBLISH_TOKEN, not this token
+  packages: write      # Maven Packages upload (GITHUB_TOKEN is fine here — same repo)
 
 jobs:
   publish:
@@ -22,10 +22,15 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
 
+      - name: Configure git identity
+        run: |
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
       - name: Publish
         run: >
           ./gradlew publish gitPublishPush --no-daemon
           -PreleaseVersion=${GITHUB_REF_NAME#v}
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          GRGIT_USER: ${{ secrets.GITHUB_TOKEN }}
+          PUBLISH_TOKEN: ${{ secrets.PUBLISH_TOKEN }}
