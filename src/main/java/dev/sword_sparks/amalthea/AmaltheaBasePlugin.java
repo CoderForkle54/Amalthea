@@ -6,7 +6,6 @@ import org.gradle.api.artifacts.repositories.MavenArtifactRepository;
 import org.gradle.api.plugins.ExtensionAware;
 import org.gradle.api.plugins.JavaPluginExtension;
 import org.gradle.api.provider.Provider;
-import org.gradle.api.resources.text.Properties;
 import org.gradle.jvm.toolchain.JavaLanguageVersion;
 import org.gradle.language.jvm.tasks.ProcessResources;
 
@@ -54,6 +53,7 @@ public abstract class AmaltheaBasePlugin implements Plugin<Project> {
     public static Map<String, Provider<?>> templateProperties(Project project) {
         Map<String, Provider<?>> result = new LinkedHashMap<>();
         for (String key : List.of("minecraft_version", "minecraft_version_range",
+                "forge_version_range", "loader_version_range",
                 "mod_id", "mod_name", "mod_license", "mod_version",
                 "mod_authors", "mod_description")) {
             Object value = project.findProperty(key);
