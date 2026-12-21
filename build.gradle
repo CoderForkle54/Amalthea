@@ -65,15 +65,12 @@ gradlePlugin {
     }
 }
 
+// No explicit `mavenJava` publication: `java-gradle-plugin` already registers
+// `pluginMaven` (the plugin jar, coordinates taken from project.name) plus one
+// marker publication per plugin ID. Adding a second publication with the same
+// coordinates makes GitHub Packages reject the duplicate upload with HTTP 422.
+
 publishing {
-    publications {
-        mavenJava(MavenPublication) {
-            from components.java
-            groupId = project.group
-            artifactId = 'amalthea'
-            version = project.version
-        }
-    }
     repositories {
         maven {
             name = 'GitHubPackages'
@@ -106,7 +103,7 @@ gitPublish {
 }
 
 tasks.named('gitPublishPush') {
-    dependsOn tasks.named('publishMavenJavaPublicationToStagingRepository')
+    dependsOn tasks.named('publishPluginMavenPublicationToStagingRepository')
 }
 
 tasks.register('publishEverything') {
