@@ -2,9 +2,11 @@ package dev.sword_sparks.amalthea.forge;
 
 import dev.sword_sparks.amalthea.AmaltheaBasePlugin;
 import dev.sword_sparks.amalthea.AmaltheaExtension;
+
 import java.io.File;
 import java.lang.reflect.Method;
 import java.util.function.Consumer;
+
 import org.gradle.api.Action;
 import org.gradle.api.GradleException;
 import org.gradle.api.NamedDomainObjectCollection;
@@ -43,12 +45,7 @@ public class AmaltheaForgePlugin implements Plugin<Project> {
             }
 
             if (fgApplied) {
-                Object ver = project.getPluginManager()
-                        .findPlugin("net.minecraftforge.gradle");
-                String versionLabel = (ver != null && ver.toString().contains("version"))
-                        ? ver.toString()
-                        : "7.x";
-                AmaltheaBasePlugin.logBackend(project, "forge", "ForgeGradle " + versionLabel, true);
+                AmaltheaBasePlugin.logBackend(project, "forge", "ForgeGradle 7", true);
             } else {
                 AmaltheaBasePlugin.logBackend(project, "forge", "ModDevGradle LegacyForge", false);
             }
@@ -58,36 +55,47 @@ public class AmaltheaForgePlugin implements Plugin<Project> {
     }
 
     /**
-     * Force run data into run/&lt;loader&gt; so sibling loaders can never collide.
+     * Force run data into run/<loader> so sibling loaders can never collide.
      *
-     * NOTE: this is the DSL-dependent heart of the port. Groovy's
-     * `respondsTo` and property-assignment duck typing don't exist in Java,
-     * so both backends go through reflective property writes, confined to
-     * this one method. On first integration against your pinned FG7/MDG,
-     * verify the run model exposes setWorkingDirectory(File) / setRunDir(String).
+     * Both backends expose an extension object ('minecraft' / 'legacyForge')
+     * with a getRuns() NamedDomainObjectCollection. The extension itself is NOT
+     * a collection, so we fetch the runs collection reflectively rather than
+     * assuming its type.
      */
     private static void isolateRunDirectory(Project project, AmaltheaExtension amalthea) {
         String runDirPath = amalthea.getRunDirectory().getOrElse("run/forge");
         File runDir = project.file(runDirPath);
 
-        // --- ForgeGradle path: minecraft.runs.all { workingDirectory = ... } ---
-        Object minecraftExt = project.getExtensions().findByName("minecraft");
-        if (minecraftExt instanceof NamedDomainObjectCollection<?> runs) {
-            applyRunProperty(runs, "workingDirectory", runDir);
+        // --- ForgeGradle path: minecraft.getRuns() ---
+        if (configureRuns(project, "minecraft", runDir)) {
             return;
         }
 
-        // --- ModDevGradle legacyforge path: legacyForge.runs.configureEach {...} ---
-        Object lfExt = project.getExtensions().findByName("legacyForge");
-        if (lfExt instanceof NamedDomainObjectCollection<?> runs) {
-            applyRunProperty(runs, "workingDirectory", runDir);
+        // --- MDG LegacyForge path: legacyForge.getRuns() ---
+        configureRuns(project, "legacyForge", runDir);
+    }
+
+    private static boolean configureRuns(Project project, String extensionName, File runDir) {
+        Object ext = project.getExtensions().findByName(extensionName);
+        if (ext == null) {
+            return false;
         }
+        try {
+            Object runs = ext.getClass().getMethod("getRuns").invoke(ext);
+            if (runs instanceof NamedDomainObjectCollection<?> collection) {
+                applyRunProperty(collection, "workingDirectory", runDir);
+                return true;
+            }
+        } catch (ReflectiveOperationException e) {
+            project.getLogger().debug("[amalthea] could not read '{}.getRuns()': {}",
+                    extensionName, e.getMessage());
+        }
+        return false;
     }
 
     /**
-     * Reflectively invokes the run model's setter ('setWorkingDirectory' or
-     * 'workingDirectory'-style builders vary per version), accepting either
-     * File or String-typed setters. Writes happen per-run-model.
+     * Reflectively invokes the run model's setter ('setWorkingDirectory' etc.);
+     * accepts either File or String-typed setters.
      */
     private static void applyRunProperty(NamedDomainObjectCollection<?> runs,
                                          String property, File value) {
