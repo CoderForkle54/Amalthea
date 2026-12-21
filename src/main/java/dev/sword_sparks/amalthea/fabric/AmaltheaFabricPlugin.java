@@ -2,9 +2,8 @@ package dev.sword_sparks.amalthea.fabric;
 
 import dev.sword_sparks.amalthea.AmaltheaBasePlugin;
 import dev.sword_sparks.amalthea.AmaltheaExtension;
-import net.fabricmc.loom.api.LoomGradleExtensionAPI;
-import net.fabricmc.loom.api.RunModel;
 import org.gradle.api.GradleException;
+import org.gradle.api.NamedDomainObjectContainer;
 import org.gradle.api.Plugin;
 import org.gradle.api.Project;
 
@@ -53,16 +52,28 @@ public class AmaltheaFabricPlugin implements Plugin<Project> {
     }
 
     /**
-     * Groovy duck-typed 'loom.runs.configureEach { run.runDir = ... }'.
-     * Loom PUBLISHES its API (net.fabricmc.loom.api), so Java gets real types:
-     * LoomGradleExtensionAPI / RunModel. Unlike the MDG case in the NeoForge
-     * adapter, no reflection or side-channel needed — just a compileOnly dep.
-     * RunModel.setRunDir exists in Loom 1.x; verify against your pinned Loom.
+     * Reflective equivalent of Groovy's 'loom.runs.configureEach { run.runDir = ... }'.
+     * No compile-time dependency on Loom's API, so Amalthea builds without pinning
+     * a Loom version and survives Loom renaming RunModel / RunConfigSettings.
      */
     private static void configureLoomRunDirectories(Project project, String runDir) {
         Object loom = project.getExtensions().findByName("loom");
-        if (loom instanceof LoomGradleExtensionAPI api) {
-            api.getRunConfigs().configureEach((RunModel run) -> run.setRunDir(runDir));
+        if (loom == null) {
+            return;
+        }
+        try {
+            Object runConfigs = loom.getClass().getMethod("getRunConfigs").invoke(loom);
+            if (runConfigs instanceof NamedDomainObjectContainer<?> container) {
+                container.configureEach(run -> {
+                    try {
+                        run.getClass().getMethod("setRunDir", String.class).invoke(run, runDir);
+                    } catch (ReflectiveOperationException ignored) {
+                        // older Loom: run dir property not settable this way — leave defaults
+                    }
+                });
+            }
+        } catch (ReflectiveOperationException e) {
+            project.getLogger().debug("[amalthea] skipped Loom run-dir configuration: {}", e.getMessage());
         }
     }
 }
