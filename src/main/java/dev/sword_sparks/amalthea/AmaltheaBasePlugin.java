@@ -39,9 +39,8 @@ public abstract class AmaltheaBasePlugin implements Plugin<Project> {
                 "https://api.modrinth.com/maven", List.of("maven.modrinth"));
         addSharedRepository(project, "AmaltheaShared_CurseMaven",
                 "https://cursemaven.com", List.of("curse.maven"));
-        addSharedRepository(project, "AmaltheaShared_GeckoLib",
-                "https://dl.cloudsmith.io/public/geckolib3/geckolib/maven/",
-                List.of("software.bernie.*", "com.eliotlash.mclib"));
+       addSharedRepository(project, "AmaltheaShared_FabricMC",
+        "https://maven.fabricmc.net/", List.of("net.fabricmc"));
 
         configureJavaToolchain(project);
         configureMetadataExpansion(project);
