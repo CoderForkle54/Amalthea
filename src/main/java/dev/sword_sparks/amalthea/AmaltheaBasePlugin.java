@@ -34,13 +34,15 @@ public abstract class AmaltheaBasePlugin implements Plugin<Project> {
         Object raw = project.findProperty("java_toolchain");
         String rawString = raw != null ? raw.toString() : "21";
         amalthea.getJavaToolchainVersion().set(Integer.parseInt(rawString));
-
+        //Mod Websites
         addSharedRepository(project, "AmaltheaShared_Modrinth",
                 "https://api.modrinth.com/maven", List.of("maven.modrinth"));
         addSharedRepository(project, "AmaltheaShared_CurseMaven",
                 "https://cursemaven.com", List.of("curse.maven"));
        addSharedRepository(project, "AmaltheaShared_FabricMC",
         "https://maven.fabricmc.net/", List.of("net.fabricmc"));
+        addSharedRepository(project, "AmaltheaShared_QuiltMC",
+        "https://maven.quiltmc.org/repository/release/", List.of("org.quiltmc"));
 
         configureJavaToolchain(project);
         configureMetadataExpansion(project);
