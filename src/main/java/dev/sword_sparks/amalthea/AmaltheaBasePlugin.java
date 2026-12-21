@@ -41,8 +41,8 @@ public abstract class AmaltheaBasePlugin implements Plugin<Project> {
                 "https://cursemaven.com", List.of("curse.maven"));
        addSharedRepository(project, "AmaltheaShared_FabricMC",
         "https://maven.fabricmc.net/", List.of("net.fabricmc"));
-        addSharedRepository(project, "AmaltheaShared_QuiltMC",
-        "https://maven.quiltmc.org/repository/release/", List.of("org.quiltmc"));
+        //addSharedRepository(project, "AmaltheaShared_QuiltMC",
+        //"https://maven.quiltmc.org/repository/release/", List.of("org.quiltmc"));
 
         configureJavaToolchain(project);
         configureMetadataExpansion(project);
