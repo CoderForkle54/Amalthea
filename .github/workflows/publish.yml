@@ -4,7 +4,7 @@ on:
     tags: [ 'v*' ]
 
 permissions:
-  contents: read       # checkout; the Pages push uses PUBLISH_TOKEN, not this token
+  contents: write       # checkout; the Pages push uses PUBLISH_TOKEN, not this token
   packages: write      # Maven Packages upload (GITHUB_TOKEN is fine here — same repo)
 
 jobs:
