@@ -5,7 +5,7 @@ plugins {
 }
 
 group = 'dev.sword_sparks'
-version = project.findProperty('releaseVersion') ?: '0.0.5'
+version = project.findProperty('releaseVersion') ?: '0.0.7'
 
 // Parameterized, not hard-coded. Amalthea the plugin stays consumable from
 // older Java builds; consumer MODS pick their own Java version per
