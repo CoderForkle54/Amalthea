@@ -94,7 +94,7 @@ gitPublish {
     branch = 'main'
     commitMessage = "Publish Amalthea ${project.version}"
     username = 'x-access-token'
-    password = System.getenv('PUBLISH_TOKEN')
+    password = System.getenv('GITHUB_TOKEN')
     contents {
         from mavenStaging
         into 'maven/amalthea'
